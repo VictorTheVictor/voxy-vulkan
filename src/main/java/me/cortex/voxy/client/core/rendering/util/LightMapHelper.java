@@ -22,6 +22,10 @@ public class LightMapHelper {
     }
 
     public static int getLightmapTextureId() {
-        return ((GlTexture)(Minecraft.getInstance().gameRenderer.levelLightmap().texture())).glId();
+        var texture = Minecraft.getInstance().gameRenderer.levelLightmap().texture();
+        if (VK) {
+            return me.cortex.voxy.client.core.gl.vgl.VkGL.externalTexture(texture);
+        }
+        return ((GlTexture) texture).glId();
     }
 }

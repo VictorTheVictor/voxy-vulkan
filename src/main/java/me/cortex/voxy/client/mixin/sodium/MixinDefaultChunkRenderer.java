@@ -4,6 +4,9 @@ import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.backend.opengl.GlTextureView;
+import me.cortex.voxy.client.core.gl.vgl.VGL;
+import me.cortex.voxy.client.core.gl.vgl.VkCtx;
+import me.cortex.voxy.client.core.gl.vgl.VkGL;
 import me.cortex.voxy.client.VoxyClient;
 import me.cortex.voxy.client.core.IVoxyRenderSystemHolder;
 import me.cortex.voxy.client.core.rendering.Viewport;
@@ -73,7 +76,18 @@ public abstract class MixinDefaultChunkRenderer extends ShaderChunkRenderer {
                 } else {
                     viewport = renderer.setupViewport(matrices.projection(), matrices.modelView(), fogParameters, target.width, target.height, camera.x, camera.y, camera.z);
                 }
-                renderer.renderOpaque(viewport, ((GlTextureView)target.getDepthTextureView()).glId(), ((GlTextureView)target.getColorTextureView()).glId());
+                if (VGL.VK) {
+                    try {
+                        renderer.renderOpaque(viewport, VkGL.externalTexture(target.getDepthTextureView()), VkGL.externalTexture(target.getColorTextureView()));
+                    } finally {
+                        //Resume minecraft's render pass that voxy suspended to do its own rendering
+                        me.cortex.voxy.client.core.gl.vgl.VkDebug.beforeResume();
+                        VkCtx.resumeMcPass();
+                        me.cortex.voxy.client.core.gl.vgl.VkDebug.endFrame();
+                    }
+                } else {
+                    renderer.renderOpaque(viewport, ((GlTextureView) target.getDepthTextureView()).glId(), ((GlTextureView) target.getColorTextureView()).glId());
+                }
             }
         }
     }

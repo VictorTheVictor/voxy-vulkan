@@ -11,6 +11,8 @@ import org.lwjgl.system.MemoryUtil;
 
 import java.util.Locale;
 
+import me.cortex.voxy.client.core.gl.vgl.VGL;
+
 public class Capabilities {
 
     public static final Capabilities INSTANCE = new Capabilities();
@@ -35,6 +37,29 @@ public class Capabilities {
     public final boolean hasBrokenDepthSampler;
 
     public Capabilities() {
+        if (VGL.VK) {
+            //Running on minecraft's vulkan backend through voxy's GL emulation layer
+            var info = new me.cortex.voxy.client.core.gl.vgl.VkInfo();
+            this.sparseBuffer = false;
+            this.compute = true;
+            this.indirectParameters = true;
+            this.repFragTest = false;
+            this.meshShaders = false;
+            this.canQueryGpuMemory = false;
+            this.INT64_t = true;
+            this.subgroup = info.subgroupArithmetic;
+            this.ssboMaxSize = info.maxStorageBufferRange;
+            this.ssboBindingAlignment = info.minStorageBufferOffsetAlignment;
+            this.isMesa = info.isMesa();
+            this.isIntel = info.isIntel();
+            this.isNvidia = info.isNvidia();
+            this.isAmd = info.isAmd();
+            this.totalDedicatedMemory = -1;
+            this.totalDynamicMemory = -1;
+            this.nvBarryCoords = false;
+            this.hasBrokenDepthSampler = false;
+            return;
+        }
         var cap = GL.getCapabilities();
         this.sparseBuffer = cap.GL_ARB_sparse_buffer;
         this.compute = cap.glDispatchComputeIndirect != 0;

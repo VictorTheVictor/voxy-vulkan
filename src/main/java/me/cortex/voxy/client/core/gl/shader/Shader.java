@@ -71,6 +71,7 @@ public class Shader extends TrackedObject {
         final Map<String, String> defines = new HashMap<>();
         final Map<String, String> replacements = new LinkedHashMap<>();
         private final Map<ShaderType, String> sources = new HashMap<>();
+        private final List<String> debugIds = new java.util.ArrayList<>();
         private final IShaderProcessor processor;
         private final IShaderObjectConstructor<T> constructor;
         private Builder(IShaderObjectConstructor<T> constructor, IShaderProcessor processor) {
@@ -82,6 +83,7 @@ public class Shader extends TrackedObject {
             var clone = new Builder<>(this.constructor, this.processor);
             clone.defines.putAll(this.defines);
             clone.sources.putAll(this.sources);
+            clone.debugIds.addAll(this.debugIds);
             clone.replacements.putAll(this.replacements);
             return clone;
         }
@@ -127,6 +129,7 @@ public class Shader extends TrackedObject {
         }
 
         public Builder<T> add(ShaderType type, String id) {
+            this.debugIds.add(id);
             this.addSource(type, ShaderLoader.parse(id));
             return this;
         }
@@ -168,6 +171,9 @@ public class Shader extends TrackedObject {
                 glAttachShader(program, i);
             }
             glLinkProgram(program);
+            if (me.cortex.voxy.client.core.gl.vgl.VkDebug.ENABLED) {
+                Logger.info("[vk debug] program " + program + " = " + this.debugIds);
+            }
             for (int i : shaders) {
                 glDetachShader(program, i);
                 glDeleteShader(i);

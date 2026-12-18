@@ -174,8 +174,8 @@ public class VoxyRenderSystem {
         }
 
         for (int i = 0; i < 12; i++) {
-            GlStateUtil.sm()._activeTexture(GlConst.GL_TEXTURE0+i);
-            GlStateUtil.sm()._bindTexture(0);
+            if (!VK) GlStateUtil.sm()._activeTexture(GlConst.GL_TEXTURE0+i);
+            if (!VK) GlStateUtil.sm()._bindTexture(0);
             glBindSampler(i, 0);
         }
     }
@@ -271,10 +271,10 @@ public class VoxyRenderSystem {
             oldBufferBindings[i] = glGetIntegeri(GL_SHADER_STORAGE_BUFFER_BINDING, i);
         }
 
-        GlStateUtil.sm()._enableDepthTest();
-        GlStateUtil.sm()._depthFunc(this.properties.closerEqualDepthCompare());
-        GlStateUtil.sm()._depthMask(true);
-        GlStateUtil.sm()._disablePolygonOffset();
+        if (!VK) GlStateUtil.sm()._enableDepthTest();
+        if (!VK) GlStateUtil.sm()._depthFunc(this.properties.closerEqualDepthCompare());
+        if (!VK) GlStateUtil.sm()._depthMask(true);
+        if (!VK) GlStateUtil.sm()._disablePolygonOffset();
 
         int oldFB = glGetInteger(GL_DRAW_FRAMEBUFFER_BINDING);
 
@@ -347,16 +347,16 @@ public class VoxyRenderSystem {
 
         {//Reset state manager stuffs
             glUseProgram(0);
-            GlStateUtil.sm()._enableDepthTest();
+            if (!VK) GlStateUtil.sm()._enableDepthTest();
             glEnable(GL_DEPTH_TEST);
             glDisable(GL_STENCIL_TEST);
 
             glBindVertexArray(0);
 
-            GlStateUtil.sm()._activeTexture(GlConst.GL_TEXTURE1);
+            if (!VK) GlStateUtil.sm()._activeTexture(GlConst.GL_TEXTURE1);
             for (int i = 0; i < 12; i++) {
-                GlStateUtil.sm()._activeTexture(GlConst.GL_TEXTURE0+i);
-                GlStateUtil.sm()._bindTexture(0);
+                if (!VK) GlStateUtil.sm()._activeTexture(GlConst.GL_TEXTURE0+i);
+                if (!VK) GlStateUtil.sm()._bindTexture(0);
                 glBindSampler(i, 0);
             }
 
@@ -367,13 +367,13 @@ public class VoxyRenderSystem {
             for (int i = 0; i < oldBufferBindings.length; i++) {
                 glBindBufferBase(GL_SHADER_STORAGE_BUFFER, i, oldBufferBindings[i]);
             }
-            GlStateUtil.sm()._blendEquationSeparate(GL_FUNC_ADD, GL_FUNC_ADD);
+            if (!VK) GlStateUtil.sm()._blendEquationSeparate(GL_FUNC_ADD, GL_FUNC_ADD);
             glBlendEquation(GL_FUNC_ADD);
-            GlStateUtil.sm()._blendFuncSeparate(0,0, 0, 0);
+            if (!VK) GlStateUtil.sm()._blendFuncSeparate(0,0, 0, 0);
             glBlendFunc(0, 0);
-            GlStateUtil.sm()._disableBlend(0);
+            if (!VK) GlStateUtil.sm()._disableBlend(0);
             glDisable(GL_BLEND);
-            GlStateUtil.sm()._depthFunc(GL_LESS);
+            if (!VK) GlStateUtil.sm()._depthFunc(GL_LESS);
             glDepthFunc(GL_LESS);
 
             //((SodiumShader) Iris.getPipelineManager().getPipelineNullable().getSodiumPrograms().getProgram(DefaultTerrainRenderPasses.CUTOUT).getInterface()).setupState(DefaultTerrainRenderPasses.CUTOUT, fogParameters);
