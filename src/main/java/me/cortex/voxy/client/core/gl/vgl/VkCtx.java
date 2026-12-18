@@ -78,7 +78,12 @@ public final class VkCtx {
      * Resumes minecraft's render pass if voxy suspended it, restoring the render state minecraft expects
      */
     public static void resumeMcPass() {
-        if (!suspended) return;
+        if (!suspended) {
+            //Voxy may have drawn while minecraft had no render pass open (e.g. into an offscreen target from a GUI
+            // screen): its own dynamic rendering must still be closed before minecraft records anything else
+            closeForMinecraft();
+            return;
+        }
         endRendering();
         var cb = encA.voxy$currentCommandBuffer();
         barrier(cb);
@@ -161,7 +166,29 @@ public final class VkCtx {
             }
             return encA.voxy$currentCommandBuffer();
         }
-        return encA.voxy$commandBuffer();
+        inVoxyCmd = true;
+        try {
+            return encA.voxy$commandBuffer();
+        } finally {
+            inVoxyCmd = false;
+        }
+    }
+
+    private static boolean inVoxyCmd;
+
+    /**
+     * Called whenever minecraft fetches its command buffer to record work outside a render pass (clears, copies,
+     * buffer writes, barriers, beginning a render pass). Voxy's dynamic rendering must not still be open then.
+     */
+    public static void onMcCommandBuffer() {
+        if (!inVoxyCmd) closeForMinecraft();
+    }
+
+    private static void closeForMinecraft() {
+        if (activeRendering == null) return;
+        var cb = activeRenderingCmd;
+        endRendering();
+        barrier(cb);
     }
 
     /**

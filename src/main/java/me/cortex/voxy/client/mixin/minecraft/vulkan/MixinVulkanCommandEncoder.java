@@ -16,6 +16,12 @@ public class MixinVulkanCommandEncoder {
         VkCtx.onMcRenderPassBegin(descriptor);
     }
 
+    //Minecraft is about to record outside a render pass: close any dynamic rendering voxy left open
+    @Inject(method = "commandBuffer", at = @At("HEAD"))
+    private void voxy$closeVoxyRendering(CallbackInfoReturnable<?> cir) {
+        VkCtx.onMcCommandBuffer();
+    }
+
     //If voxy suspended the active minecraft render pass, it must be resumed before minecraft ends it or submits
     @Inject(method = {"submitRenderPass", "submit"}, at = @At("HEAD"))
     private void voxy$resumeBeforeEnd(CallbackInfo ci) {
