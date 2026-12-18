@@ -63,7 +63,6 @@ public final class VkDebug {
             var region = org.lwjgl.vulkan.VkBufferCopy.calloc(1, stack).srcOffset(offset).dstOffset(0).size(bytes);
             vkCmdCopyBuffer(cb, vkBuffer, buf.buffer(), region);
         }
-        VkCtx.dirty = true;
         PEEKS.add(new Peek(label, buf, bytes / 4));
     }
     private static long pendingSubmit = -1;
@@ -108,7 +107,6 @@ public final class VkDebug {
                 }
                 PENDING.add(new Pending("tex" + tex.name + (tex.external ? "_mc" : "") + "_f" + tex.vkFormat + "_" + tex.width + "x" + tex.height, buf, tex.width, tex.height, tex.vkFormat, aspect));
             }
-            VkCtx.dirty = true;
             pendingSubmit = VkCtx.currentSubmitIndex();
             Logger.info("[vk debug] dumping " + PENDING.size() + " textures");
         }

@@ -125,7 +125,6 @@ public final class VkGL extends VkGLStubs {
             var region = VkBufferCopy.calloc(1, stack).srcOffset(staging.offset()).dstOffset(offset).size(size);
             vkCmdCopyBuffer(cb, staging.buffer(), b.vk(), region);
         }
-        VkCtx.dirty = true;
     }
 
     public static long nglMapNamedBufferRange(int name, long offset, long length, int access) {
@@ -188,7 +187,6 @@ public final class VkGL extends VkGLStubs {
         if (canFill && (offset & 3) == 0 && (size & 3) == 0) {
             var cb = VkCtx.outsideRendering();
             vkCmdFillBuffer(cb, b.vk(), offset, size, fillValue);
-            VkCtx.dirty = true;
             return;
         }
         //Generic path, replicate the pattern into staging memory and copy
@@ -249,7 +247,6 @@ public final class VkGL extends VkGLStubs {
             var region = VkBufferCopy.calloc(1, stack).srcOffset(srcOffset).dstOffset(dstOffset).size(size);
             vkCmdCopyBuffer(cb, buf(src).vk(), buf(dst).vk(), region);
         }
-        VkCtx.dirty = true;
     }
 
     private static void readBuffer(int name, long offset, long dst, long size) {
@@ -264,7 +261,6 @@ public final class VkGL extends VkGLStubs {
             try (var stack = MemoryStack.stackPush()) {
                 vkCmdCopyBuffer(cb, b.vk(), readback.buffer(), VkBufferCopy.calloc(1, stack).srcOffset(offset).dstOffset(0).size(size));
             }
-            VkCtx.dirty = true;
             src = readback.mapped();
         }
         VkCtx.barrier(VkCtx.outsideRendering());
@@ -480,7 +476,6 @@ public final class VkGL extends VkGLStubs {
             region.imageExtent().set(width, height, 1);
             vkCmdCopyBufferToImage(cb, staging.buffer(), t.image, VK_IMAGE_LAYOUT_GENERAL, region);
         }
-        VkCtx.dirty = true;
     }
 
     public static void nglClearTexImage(int name, int level, int format, int type, long data) {
@@ -517,7 +512,6 @@ public final class VkGL extends VkGLStubs {
                 vkCmdClearDepthStencilImage(cb, t.image, VK_IMAGE_LAYOUT_GENERAL, ds, range);
             }
         }
-        VkCtx.dirty = true;
     }
 
     public static void glGetTextureImage(int name, int level, int format, int type, int[] pixels) {
@@ -716,7 +710,6 @@ public final class VkGL extends VkGLStubs {
                     .baseMipLevel(level + t.baseLevelOffset).levelCount(1).baseArrayLayer(0).layerCount(1);
             vkCmdClearDepthStencilImage(cb, t.image, VK_IMAGE_LAYOUT_GENERAL, VkClearDepthStencilValue.calloc(stack).depth(depth).stencil(stencil), range);
         }
-        VkCtx.dirty = true;
     }
 
     public static void glClearNamedFramebufferfi(int name, int buffer, int drawbuffer, float depth, int stencil) {
@@ -1214,7 +1207,6 @@ public final class VkGL extends VkGLStubs {
         if (x == 0 || y == 0 || z == 0) return;
         var cb = prepareDispatch();
         vkCmdDispatch(cb, x, y, z);
-        VkCtx.dirty = true;
     }
 
     public static void glDispatchComputeIndirect(long indirect) {
@@ -1223,13 +1215,11 @@ public final class VkGL extends VkGLStubs {
         }
         var cb = prepareDispatch();
         vkCmdDispatchIndirect(cb, buf(dispatchIndirectBuffer).vk(), indirect);
-        VkCtx.dirty = true;
     }
 
     //==================== Synchronization
     public static void glMemoryBarrier(int barriers) {
         VkCtx.endRendering();
-        VkCtx.dirty = true;
     }
 
     public static void glTextureBarrier() {
@@ -1376,7 +1366,6 @@ public final class VkGL extends VkGLStubs {
                 VkCtx.barrier(cb);
             }
         }
-        VkCtx.dirty = true;
     }
 
     /**
@@ -1403,7 +1392,6 @@ public final class VkGL extends VkGLStubs {
                 }
             }
         }
-        VkCtx.dirty = true;
     }
 
     private static void copyAttachment(VkCommandBuffer cb, VkImageCopy.Buffer region, Tex s, int sLevel, Tex d, int dLevel, int aspect, int sx, int sy, int dx, int dy, int w, int h) {

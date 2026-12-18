@@ -176,9 +176,7 @@ final class VkState {
             return active;
         }
         VkCtx.endRendering();
-        if (VkCtx.dirty) {
-            VkCtx.barrier(cb);
-        }
+        VkCtx.barrier(cb);
 
         try (var stack = MemoryStack.stackPush()) {
             int width = Integer.MAX_VALUE, height = Integer.MAX_VALUE;

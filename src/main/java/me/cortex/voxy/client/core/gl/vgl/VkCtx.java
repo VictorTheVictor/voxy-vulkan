@@ -72,7 +72,6 @@ public final class VkCtx {
             vkCmdEndRenderPass2(encA.voxy$currentCommandBuffer(), VkSubpassEndInfo.calloc(stack).sType$Default());
         }
         suspended = true;
-        dirty = true;
     }
 
     /**
@@ -182,12 +181,14 @@ public final class VkCtx {
             KHRDynamicRendering.vkCmdEndRenderingKHR(activeRenderingCmd);
             activeRendering = null;
             activeRenderingCmd = null;
-            dirty = true;
         }
     }
 
     //==================== Barriers
-    static boolean dirty = false;
+    // A full memory barrier is emitted at every boundary of voxy work (before each dispatch, transfer and dynamic
+    // rendering). Tracking "dirty" writes is not enough: minecraft records its own commands into the same command
+    // buffer between voxy calls, and work from previous submits needs a memory dependency too. Missing that made
+    // translucent (water) geometry flicker over terrain since the GPU built draw commands read stale data.
 
     static void barrier(VkCommandBuffer cb) {
         try (var stack = MemoryStack.stackPush()) {
@@ -198,7 +199,6 @@ public final class VkCtx {
                     .dstAccessMask(VK13.VK_ACCESS_2_MEMORY_READ_BIT | VK13.VK_ACCESS_2_MEMORY_WRITE_BIT | VK13.VK_ACCESS_2_HOST_READ_BIT);
             KHRSynchronization2.vkCmdPipelineBarrier2KHR(cb, VkDependencyInfo.calloc(stack).sType$Default().pMemoryBarriers(mb));
         }
-        dirty = false;
     }
 
     /**
@@ -208,9 +208,7 @@ public final class VkCtx {
     static VkCommandBuffer outsideRendering() {
         var cb = cmd();
         endRendering();
-        if (dirty) {
-            barrier(cb);
-        }
+        barrier(cb);
         return cb;
     }
 
