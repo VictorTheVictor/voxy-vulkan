@@ -1,5 +1,7 @@
 package me.cortex.voxy.client.core.rendering.bounding;
 
+
+import static me.cortex.voxy.client.core.gl.vgl.VGL.*;
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import me.cortex.voxy.client.core.gl.GlBuffer;
@@ -7,8 +9,6 @@ import me.cortex.voxy.client.core.rendering.Viewport;
 import me.cortex.voxy.client.core.rendering.util.UploadStream;
 import me.cortex.voxy.common.Logger;
 import org.lwjgl.system.MemoryUtil;
-
-import static org.lwjgl.opengl.ARBDirectStateAccess.glCopyNamedBufferSubData;
 
 //This is a render subsystem, its very simple in what it does
 // it renders an AABB around loaded chunks, thats it

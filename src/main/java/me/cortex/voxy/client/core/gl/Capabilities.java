@@ -1,5 +1,7 @@
 package me.cortex.voxy.client.core.gl;
 
+
+import static me.cortex.voxy.client.core.gl.vgl.VGL.*;
 import me.cortex.voxy.client.core.gl.shader.ShaderType;
 import me.cortex.voxy.common.Logger;
 import org.lwjgl.opengl.GL;
@@ -8,28 +10,6 @@ import org.lwjgl.opengl.GL30;
 import org.lwjgl.system.MemoryUtil;
 
 import java.util.Locale;
-
-import static org.lwjgl.opengl.GL11.GL_NEAREST;
-import static org.lwjgl.opengl.GL11.GL_TEXTURE_2D;
-import static org.lwjgl.opengl.GL11.GL_TEXTURE_MAG_FILTER;
-import static org.lwjgl.opengl.GL15.glDeleteBuffers;
-import static org.lwjgl.opengl.GL30.GL_DEPTH_STENCIL;
-import static org.lwjgl.opengl.GL30C.GL_MAP_READ_BIT;
-import static org.lwjgl.opengl.GL32.glGetInteger64;
-import static org.lwjgl.opengl.GL43C.GL_MAX_SHADER_STORAGE_BLOCK_SIZE;
-import static org.lwjgl.opengl.GL44.GL_DYNAMIC_STORAGE_BIT;
-import static org.lwjgl.opengl.GL45.glClearNamedFramebufferfi;
-import static org.lwjgl.opengl.GL45C.*;
-import static org.lwjgl.opengl.GL45C.GL_FLOAT;
-import static org.lwjgl.opengl.GL45C.GL_RED;
-import static org.lwjgl.opengl.GL45C.GL_TEXTURE_MIN_FILTER;
-import static org.lwjgl.opengl.GL45C.GL_VENDOR;
-import static org.lwjgl.opengl.GL45C.GL_VERSION;
-import static org.lwjgl.opengl.GL45C.glDeleteTextures;
-import static org.lwjgl.opengl.GL45C.glFinish;
-import static org.lwjgl.opengl.GL45C.glGetInteger;
-import static org.lwjgl.opengl.GL45C.glGetString;
-import static org.lwjgl.opengl.NVXGPUMemoryInfo.*;
 
 public class Capabilities {
 
@@ -137,17 +117,17 @@ public class Capabilities {
                     }
                 }
                 """;
-        int program = GL20C.glCreateProgram();
+        int program = glCreateProgram();
         {
-            int shader = GL20C.glCreateShader(ShaderType.COMPUTE.gl);
-            GL20C.glShaderSource(shader, src);
-            GL20C.glCompileShader(shader);
-            if (GL20C.glGetShaderi(shader, GL20C.GL_COMPILE_STATUS) != 1) {
-                GL20C.glDeleteShader(shader);
+            int shader = glCreateShader(ShaderType.COMPUTE.gl);
+            glShaderSource(shader, src);
+            glCompileShader(shader);
+            if (glGetShaderi(shader, GL_COMPILE_STATUS) != 1) {
+                glDeleteShader(shader);
                 throw new IllegalStateException("Shader compile fail");
             }
-            GL20C.glAttachShader(program, shader);
-            GL20C.glLinkProgram(program);
+            glAttachShader(program, shader);
+            glLinkProgram(program);
             glDeleteShader(shader);
         }
 
@@ -174,7 +154,7 @@ public class Capabilities {
                 glUniform1i(2, lvl);
                 glUniform1f(3, value);
                 glBindTextureUnit(0, tex);
-                GL30.glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, buffer);
+                glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, buffer);
 
                 glDispatchCompute(256>>(lvl+4), 256>>(lvl+4), 1);
                 glFinish();
@@ -203,13 +183,13 @@ public class Capabilities {
     }
 
     private static boolean testShaderCompilesOk(ShaderType type, String src) {
-        int shader = GL20C.glCreateShader(type.gl);
-        GL20C.glShaderSource(shader, src);
-        GL20C.glCompileShader(shader);
-        int result = GL20C.glGetShaderi(shader, GL20C.GL_COMPILE_STATUS);
-        GL20C.glDeleteShader(shader);
+        int shader = glCreateShader(type.gl);
+        glShaderSource(shader, src);
+        glCompileShader(shader);
+        int result = glGetShaderi(shader, GL_COMPILE_STATUS);
+        glDeleteShader(shader);
 
-        return result == GL20C.GL_TRUE;
+        return result == GL_TRUE;
     }
 
     public long getFreeDedicatedGpuMemory() {

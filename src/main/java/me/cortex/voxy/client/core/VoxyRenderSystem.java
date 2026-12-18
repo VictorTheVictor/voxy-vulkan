@@ -1,5 +1,7 @@
 package me.cortex.voxy.client.core;
 
+
+import static me.cortex.voxy.client.core.gl.vgl.VGL.*;
 import com.mojang.renderpearl.backend.opengl.GlConst;
 import me.cortex.voxy.client.core.gl.GlStateUtil;
 import me.cortex.voxy.client.TimingStatistics;
@@ -44,14 +46,6 @@ import org.lwjgl.opengl.GL11;
 import java.lang.ref.Cleaner;
 import java.util.Arrays;
 import java.util.List;
-
-import static org.lwjgl.opengl.ARBDirectStateAccess.glGetTextureLevelParameteri;
-import static org.lwjgl.opengl.GL11.glGetIntegerv;
-import static org.lwjgl.opengl.GL11C.*;
-import static org.lwjgl.opengl.GL30C.*;
-import static org.lwjgl.opengl.GL33.glBindSampler;
-import static org.lwjgl.opengl.GL43.GL_SHADER_STORAGE_BUFFER;
-import static org.lwjgl.opengl.GL43C.GL_SHADER_STORAGE_BUFFER_BINDING;
 
 public class VoxyRenderSystem {
     private final WorldEngine worldIn;
@@ -282,7 +276,7 @@ public class VoxyRenderSystem {
         GlStateUtil.sm()._depthMask(true);
         GlStateUtil.sm()._disablePolygonOffset();
 
-        int oldFB = GL11.glGetInteger(GL_DRAW_FRAMEBUFFER_BINDING);
+        int oldFB = glGetInteger(GL_DRAW_FRAMEBUFFER_BINDING);
 
         int[] dims = new int[4];
         glGetIntegerv(GL_VIEWPORT, dims);
@@ -512,7 +506,7 @@ public class VoxyRenderSystem {
         UploadStream.INSTANCE.tick();
         //Done here as is allows less gl state resetup
         this.modelService.tick();
-        GL11.glFinish();
+        glFinish();
         return this.nodeManager.hasWork() || this.renderGen.getTaskCount()!=0 || !this.modelService.areQueuesEmpty();
     }
 

@@ -1,11 +1,10 @@
 package me.cortex.voxy.client.core.gl;
 
+
+import static me.cortex.voxy.client.core.gl.vgl.VGL.*;
 import me.cortex.voxy.common.util.TrackedObject;
 
 import java.util.Arrays;
-
-import static org.lwjgl.opengl.GL30.glGenVertexArrays;
-import static org.lwjgl.opengl.GL45C.*;
 
 public class GlVertexArray extends TrackedObject {
     public static final int STATIC_VAO = glGenVertexArrays();

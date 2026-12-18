@@ -1,5 +1,7 @@
 package me.cortex.voxy.client.core;
 
+
+import static me.cortex.voxy.client.core.gl.vgl.VGL.*;
 import me.cortex.voxy.client.core.gl.Capabilities;
 import me.cortex.voxy.client.core.gl.GlTexture;
 import me.cortex.voxy.client.core.gl.shader.Shader;
@@ -9,17 +11,6 @@ import org.joml.Matrix4f;
 import org.lwjgl.system.MemoryStack;
 
 import java.util.List;
-
-import static org.lwjgl.opengl.ARBComputeShader.glDispatchCompute;
-import static org.lwjgl.opengl.ARBShaderImageLoadStore.glBindImageTexture;
-import static org.lwjgl.opengl.GL11C.*;
-import static org.lwjgl.opengl.GL12C.GL_CLAMP_TO_EDGE;
-import static org.lwjgl.opengl.GL14C.GL_TEXTURE_COMPARE_MODE;
-import static org.lwjgl.opengl.GL15C.GL_READ_WRITE;
-import static org.lwjgl.opengl.GL20C.nglUniformMatrix4fv;
-import static org.lwjgl.opengl.GL33C.*;
-import static org.lwjgl.opengl.GL45C.glBindTextureUnit;
-import static org.lwjgl.opengl.GL45C.glCreateSamplers;
 
 public class SSAO {
     public static enum SSAOMode {

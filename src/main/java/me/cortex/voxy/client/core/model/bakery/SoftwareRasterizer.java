@@ -1,5 +1,7 @@
 package me.cortex.voxy.client.core.model.bakery;
 
+
+import static me.cortex.voxy.client.core.gl.vgl.VGL.*;
 import net.caffeinemc.mods.sodium.api.util.ColorMixer;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -239,7 +241,7 @@ public class SoftwareRasterizer {
     }
 
 
-    // ARBDrawBuffersBlend.glBlendFuncSeparateiARB(0, GL_ONE_MINUS_DST_ALPHA, GL_DST_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+    // glBlendFuncSeparateiARB(0, GL_ONE_MINUS_DST_ALPHA, GL_DST_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
     private static int doBlending(int scr, int dst) {
         int srcAlpha = (scr>>>24)&0xFF;
         if (srcAlpha == 0) {

@@ -1,5 +1,7 @@
 package me.cortex.voxy.client.core.gl.shader;
 
+
+import static me.cortex.voxy.client.core.gl.vgl.VGL.*;
 import me.cortex.voxy.client.core.gl.GlBuffer;
 import me.cortex.voxy.client.core.gl.GlDebug;
 import me.cortex.voxy.client.core.gl.GlTexture;
@@ -7,14 +9,6 @@ import me.cortex.voxy.client.core.gl.GlTexture;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-
-import static org.lwjgl.opengl.ARBDirectStateAccess.glBindTextureUnit;
-import static org.lwjgl.opengl.GL30.glBindBufferBase;
-import static org.lwjgl.opengl.GL30.glBindBufferRange;
-import static org.lwjgl.opengl.GL31.GL_UNIFORM_BUFFER;
-import static org.lwjgl.opengl.GL33.glBindSampler;
-import static org.lwjgl.opengl.GL43.GL_SHADER_STORAGE_BUFFER;
-
 
 //TODO: rewrite the entire shader builder system
 public class AutoBindingShader extends Shader {

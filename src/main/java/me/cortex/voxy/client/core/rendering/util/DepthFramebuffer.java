@@ -1,14 +1,10 @@
 package me.cortex.voxy.client.core.rendering.util;
 
+
+import static me.cortex.voxy.client.core.gl.vgl.VGL.*;
 import me.cortex.voxy.client.core.gl.GlFramebuffer;
 import me.cortex.voxy.client.core.gl.GlTexture;
 import org.lwjgl.system.MemoryStack;
-
-import static org.lwjgl.opengl.ARBDirectStateAccess.nglClearNamedFramebufferfv;
-import static org.lwjgl.opengl.ARBDirectStateAccess.nglClearNamedFramebufferiv;
-import static org.lwjgl.opengl.GL11C.GL_DEPTH;
-import static org.lwjgl.opengl.GL14.GL_DEPTH_COMPONENT24;
-import static org.lwjgl.opengl.GL30C.*;
 
 public class DepthFramebuffer {
     private final int depthType;

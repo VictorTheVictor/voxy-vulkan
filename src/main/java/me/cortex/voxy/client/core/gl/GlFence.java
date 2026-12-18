@@ -1,9 +1,9 @@
 package me.cortex.voxy.client.core.gl;
 
+
+import static me.cortex.voxy.client.core.gl.vgl.VGL.*;
 import me.cortex.voxy.common.util.TrackedObject;
 import org.lwjgl.system.MemoryUtil;
-
-import static org.lwjgl.opengl.GL32.*;
 
 public class GlFence extends TrackedObject {
     private final long fence;

@@ -1,18 +1,13 @@
 package me.cortex.voxy.client.core.util;
 
+
+import static me.cortex.voxy.client.core.gl.vgl.VGL.*;
 import it.unimi.dsi.fastutil.ints.IntArrayFIFOQueue;
 import it.unimi.dsi.fastutil.objects.ObjectArrayFIFOQueue;
 import me.cortex.voxy.common.util.TrackedObject;
 
 import java.lang.reflect.Array;
 import java.util.Arrays;
-
-import static org.lwjgl.opengl.ARBTimerQuery.GL_TIMESTAMP;
-import static org.lwjgl.opengl.ARBTimerQuery.glQueryCounter;
-import static org.lwjgl.opengl.GL15.glDeleteQueries;
-import static org.lwjgl.opengl.GL15.glGenQueries;
-import static org.lwjgl.opengl.GL15C.*;
-import static org.lwjgl.opengl.GL33.glGetQueryObjecti64;
 
 public class GPUTiming {
     public static GPUTiming INSTANCE = new GPUTiming();

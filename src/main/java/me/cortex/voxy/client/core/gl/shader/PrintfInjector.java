@@ -1,5 +1,7 @@
 package me.cortex.voxy.client.core.gl.shader;
 
+
+import static me.cortex.voxy.client.core.gl.vgl.VGL.*;
 import me.cortex.voxy.client.core.gl.GlBuffer;
 import me.cortex.voxy.client.core.rendering.util.DownloadStream;
 import org.lwjgl.system.MemoryUtil;
@@ -8,14 +10,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.function.Consumer;
-
-import static org.lwjgl.opengl.ARBDirectStateAccess.nglClearNamedBufferData;
-import static org.lwjgl.opengl.GL11.GL_UNSIGNED_INT;
-import static org.lwjgl.opengl.GL30.GL_R32UI;
-import static org.lwjgl.opengl.GL30.glBindBufferBase;
-import static org.lwjgl.opengl.GL30C.GL_RED_INTEGER;
-import static org.lwjgl.opengl.GL43.GL_SHADER_STORAGE_BUFFER;
-import static org.lwjgl.opengl.GL45.nglClearNamedBufferSubData;
 
 public class PrintfInjector implements IShaderProcessor {
     private final GlBuffer textBuffer;

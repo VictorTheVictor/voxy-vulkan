@@ -1,5 +1,7 @@
 package me.cortex.voxy.client.core.model;
 
+
+import static me.cortex.voxy.client.core.gl.vgl.VGL.*;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
@@ -44,9 +46,6 @@ import java.util.concurrent.ConcurrentLinkedDeque;
 import java.util.concurrent.locks.ReentrantLock;
 
 import static me.cortex.voxy.client.core.model.ModelStore.MODEL_SIZE;
-import static org.lwjgl.opengl.ARBDirectStateAccess.nglTextureSubImage2D;
-import static org.lwjgl.opengl.GL11.*;
-
 //Manages the storage and updating of model states, textures and colours
 
 //Also has a fast long[] based metadata lookup for when the terrain mesher needs to look up the face occlusion data

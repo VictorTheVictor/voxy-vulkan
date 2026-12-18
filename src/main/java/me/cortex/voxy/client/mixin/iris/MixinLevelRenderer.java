@@ -1,5 +1,7 @@
 package me.cortex.voxy.client.mixin.iris;
 
+
+import static me.cortex.voxy.client.core.gl.vgl.VGL.*;
 import com.mojang.blaze3d.resource.GraphicsResourceAllocator;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import me.cortex.voxy.client.core.IVoxyRenderSystemHolder;
@@ -19,8 +21,6 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-
-import static org.lwjgl.opengl.GL11C.glViewport;
 
 @Mixin(LevelRenderer.class)
 public class MixinLevelRenderer {

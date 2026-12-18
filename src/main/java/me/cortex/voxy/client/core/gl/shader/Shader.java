@@ -1,5 +1,7 @@
 package me.cortex.voxy.client.core.gl.shader;
 
+
+import static me.cortex.voxy.client.core.gl.vgl.VGL.*;
 import me.cortex.voxy.client.core.gl.Capabilities;
 import me.cortex.voxy.client.core.gl.GlDebug;
 import me.cortex.voxy.common.Logger;
@@ -15,9 +17,6 @@ import java.nio.file.Path;
 import java.util.*;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
-
-import static org.lwjgl.opengl.GL20.glDeleteProgram;
-import static org.lwjgl.opengl.GL20.glUseProgram;
 
 public class Shader extends TrackedObject {
     private final int id;
@@ -144,7 +143,7 @@ public class Shader extends TrackedObject {
 
 
         private int compileToProgram() {
-            int program = GL20C.glCreateProgram();
+            int program = glCreateProgram();
             int[] shaders = new int[this.sources.size()];
             {
                 String defs = this.defines.entrySet().stream().map(a->"#define " + a.getKey() + " " + a.getValue() + "\n").collect(Collectors.joining());
@@ -166,12 +165,12 @@ public class Shader extends TrackedObject {
             }
 
             for (int i : shaders) {
-                GL20C.glAttachShader(program, i);
+                glAttachShader(program, i);
             }
-            GL20C.glLinkProgram(program);
+            glLinkProgram(program);
             for (int i : shaders) {
-                GL20C.glDetachShader(program, i);
-                GL20C.glDeleteShader(i);
+                glDetachShader(program, i);
+                glDeleteShader(i);
             }
             printProgramLinkLog(program);
             verifyProgramLinked(program);
@@ -185,7 +184,7 @@ public class Shader extends TrackedObject {
         }
 
         private static void printProgramLinkLog(int program) {
-            String log = GL20C.glGetProgramInfoLog(program);
+            String log = glGetProgramInfoLog(program);
 
             if (!log.isEmpty()) {
                 Logger.error(log);
@@ -193,33 +192,33 @@ public class Shader extends TrackedObject {
         }
 
         private static void verifyProgramLinked(int program) {
-            int result = GL20C.glGetProgrami(program, GL20C.GL_LINK_STATUS);
+            int result = glGetProgrami(program, GL_LINK_STATUS);
 
-            if (result != GL20C.GL_TRUE) {
+            if (result != GL_TRUE) {
                 throw new RuntimeException("Shader program linking failed, see log for details");
             }
         }
 
         private static int createShader(ShaderType type, String src) {
-            int shader = GL20C.glCreateShader(type.gl);
+            int shader = glCreateShader(type.gl);
             {//https://github.com/CaffeineMC/sodium/blob/fc42a7b19836c98a35df46e63303608de0587ab6/src/main/java/me/jellysquid/mods/sodium/client/gl/shader/ShaderWorkarounds.java
                 long ptr = MemoryUtil.memAddress(MemoryUtil.memUTF8(src, true));
                 try (var stack = MemoryStack.stackPush()) {
-                    GL20C.nglShaderSource(shader, 1, stack.pointers(ptr).address0(), 0);
+                    nglShaderSource(shader, 1, stack.pointers(ptr).address0(), 0);
                 }
                 MemoryUtil.nmemFree(ptr);
             }
-            GL20C.glCompileShader(shader);
-            String log = GL20C.glGetShaderInfoLog(shader);
+            glCompileShader(shader);
+            String log = glGetShaderInfoLog(shader);
 
             if (!log.isEmpty()) {
                 Logger.warn(log);
             }
 
-            int result = GL20C.glGetShaderi(shader, GL20C.GL_COMPILE_STATUS);
+            int result = glGetShaderi(shader, GL_COMPILE_STATUS);
 
-            if (result != GL20C.GL_TRUE) {
-                GL20C.glDeleteShader(shader);
+            if (result != GL_TRUE) {
+                glDeleteShader(shader);
                 try {
                     Files.writeString(Path.of("SHADER_DUMP.txt"), src);
                 } catch (IOException e) {

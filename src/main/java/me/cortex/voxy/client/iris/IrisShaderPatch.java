@@ -1,5 +1,7 @@
 package me.cortex.voxy.client.iris;
 
+
+import static me.cortex.voxy.client.core.gl.vgl.VGL.*;
 import com.google.gson.*;
 import com.google.gson.annotations.JsonAdapter;
 import io.github.douira.glsl_transformer.ast.transform.ASTParser;
@@ -22,9 +24,6 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.function.Function;
 import java.util.function.IntSupplier;
-
-import static org.lwjgl.opengl.GL11.*;
-import static org.lwjgl.opengl.GL33.*;
 
 public class IrisShaderPatch {
     public static final int VERSION = ((IntSupplier)()->1).getAsInt();
@@ -308,7 +307,7 @@ public class IrisShaderPatch {
                 } else {
                     glEnablei(GL_BLEND, s.buffer);
                     //_sigh_ thanks nvidia
-                    ARBDrawBuffersBlend.glBlendFuncSeparateiARB(s.buffer, s.sRGB, s.dRGB, s.sA, s.dA);
+                    glBlendFuncSeparateiARB(s.buffer, s.sRGB, s.dRGB, s.sA, s.dA);
                 }
             }
         };

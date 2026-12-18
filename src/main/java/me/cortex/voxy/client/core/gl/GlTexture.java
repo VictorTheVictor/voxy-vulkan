@@ -1,12 +1,8 @@
 package me.cortex.voxy.client.core.gl;
 
-import me.cortex.voxy.common.util.TrackedObject;
 
-import static org.lwjgl.opengl.GL11.GL_RGBA8;
-import static org.lwjgl.opengl.GL11C.*;
-import static org.lwjgl.opengl.GL30.GL_DEPTH24_STENCIL8;
-import static org.lwjgl.opengl.GL30.GL_RG16;
-import static org.lwjgl.opengl.GL45C.*;
+import static me.cortex.voxy.client.core.gl.vgl.VGL.*;
+import me.cortex.voxy.common.util.TrackedObject;
 
 public class GlTexture extends TrackedObject {
     public final int id;

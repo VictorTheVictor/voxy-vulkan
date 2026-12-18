@@ -1,5 +1,7 @@
 package me.cortex.voxy.client.core.rendering.hierachical;
 
+
+import static me.cortex.voxy.client.core.gl.vgl.VGL.*;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import me.cortex.voxy.client.core.gl.GlBuffer;
 import me.cortex.voxy.client.core.gl.shader.AutoBindingShader;
@@ -10,10 +12,6 @@ import me.cortex.voxy.client.core.rendering.util.PrintfDebugUtil;
 import me.cortex.voxy.client.core.rendering.util.UploadStream;
 import org.lwjgl.opengl.ARBDirectStateAccess;
 import org.lwjgl.system.MemoryUtil;
-
-import static org.lwjgl.opengl.GL30C.glBindBufferRange;
-import static org.lwjgl.opengl.GL42C.glMemoryBarrier;
-import static org.lwjgl.opengl.GL43C.*;
 
 //Uses compute shaders to compute the last 256 rendered section (64x64 workgroup size maybe)
 // done via warp level sort, then workgroup sort (shared memory), (/w sorting network)
@@ -167,7 +165,7 @@ public class NodeCleaner {
 
     private void dumpDebugData() {
         int[] outData = new int[OUTPUT_COUNT*3];
-        ARBDirectStateAccess.glGetNamedBufferSubData(this.outputBuffer.id, 0, outData);
+        glGetNamedBufferSubData(this.outputBuffer.id, 0, outData);
         for(int i =0;i < OUTPUT_COUNT; i++) {
             System.out.println(outData[i]);
         }
@@ -177,7 +175,7 @@ public class NodeCleaner {
             System.out.println(data[i*2+OUTPUT_COUNT]+", "+data[i*2+OUTPUT_COUNT+1]);
         }*/
         int[] visData = new int[(int) (this.visibilityBuffer.size()/4)];
-        ARBDirectStateAccess.glGetNamedBufferSubData(this.visibilityBuffer.id, 0, visData);
+        glGetNamedBufferSubData(this.visibilityBuffer.id, 0, visData);
         int a = 0;
     }
 

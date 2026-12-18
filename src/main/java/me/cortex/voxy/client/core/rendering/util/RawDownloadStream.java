@@ -1,6 +1,8 @@
 package me.cortex.voxy.client.core.rendering.util;
 
 
+
+import static me.cortex.voxy.client.core.gl.vgl.VGL.*;
 import me.cortex.voxy.client.core.gl.GlFence;
 import me.cortex.voxy.client.core.gl.GlPersistentMappedBuffer;
 import me.cortex.voxy.common.Logger;
@@ -9,10 +11,6 @@ import me.cortex.voxy.common.util.AllocationArena;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
-
-import static org.lwjgl.opengl.ARBMapBufferRange.GL_MAP_READ_BIT;
-import static org.lwjgl.opengl.GL11.glFinish;
-import static org.lwjgl.opengl.GL44.GL_MAP_COHERENT_BIT;
 
 //Special download stream which allows access to the download buffer directly
 public class RawDownloadStream {
