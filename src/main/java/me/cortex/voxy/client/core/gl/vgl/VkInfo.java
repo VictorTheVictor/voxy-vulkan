@@ -27,8 +27,14 @@ public final class VkInfo {
             this.driverId = driver.driverID();
             this.deviceName = props.properties().deviceNameString();
             int needed = VK11.VK_SUBGROUP_FEATURE_BASIC_BIT | VK11.VK_SUBGROUP_FEATURE_ARITHMETIC_BIT;
+            //Voxy's subgroup prefix sum (util/prefixsum/inital3.comp) only works with 32 or 64 wide subgroups.
+            // Other widths (lavapipe's 8, or Intel's varying 8/16/32 in compute) give a wrong sort of the
+            // translucent draws, so those devices take the plain shared memory prefix sum instead.
+            int subgroupSize = v11.subgroupSize();
+            boolean fixedWidth = (subgroupSize == 32 && (this.vendorId == 0x10DE || this.vendorId == 0x1002)) || (subgroupSize == 64 && this.vendorId == 0x1002);
             this.subgroupArithmetic = (v11.subgroupSupportedOperations() & needed) == needed
-                    && (v11.subgroupSupportedStages() & VK_SHADER_STAGE_COMPUTE_BIT) != 0;
+                    && (v11.subgroupSupportedStages() & VK_SHADER_STAGE_COMPUTE_BIT) != 0
+                    && fixedWidth;
             this.maxStorageBufferRange = Integer.toUnsignedLong(props.properties().limits().maxStorageBufferRange());
             this.minStorageBufferOffsetAlignment = (int) props.properties().limits().minStorageBufferOffsetAlignment();
         }
