@@ -2,6 +2,7 @@ package me.cortex.voxy.client.core.gl.vgl;
 
 class VkGLStubs {
     VkGLStubs() {}
+    public static void glActiveTexture(int p0) { throw VkGL.unsupported("glActiveTexture"); }
     public static void glAttachShader(int p0, int p1) { throw VkGL.unsupported("glAttachShader"); }
     public static void glBindBuffer(int p0, int p1) { throw VkGL.unsupported("glBindBuffer"); }
     public static void glBindBufferBase(int p0, int p1, int p2) { throw VkGL.unsupported("glBindBufferBase"); }
@@ -15,6 +16,7 @@ class VkGLStubs {
     public static void glBindSampler(int p0, int p1) { throw VkGL.unsupported("glBindSampler"); }
     public static void glBindSamplers(int p0, java.nio.IntBuffer p1) { throw VkGL.unsupported("glBindSamplers"); }
     public static void glBindSamplers(int p0, int[] p1) { throw VkGL.unsupported("glBindSamplers"); }
+    public static void glBindTexture(int p0, int p1) { throw VkGL.unsupported("glBindTexture"); }
     public static void glBindTextureUnit(int p0, int p1) { throw VkGL.unsupported("glBindTextureUnit"); }
     public static void glBindTextures(int p0, java.nio.IntBuffer p1) { throw VkGL.unsupported("glBindTextures"); }
     public static void glBindTextures(int p0, int[] p1) { throw VkGL.unsupported("glBindTextures"); }
@@ -139,6 +141,7 @@ class VkGLStubs {
     public static int glGenVertexArrays() { throw VkGL.unsupported("glGenVertexArrays"); }
     public static void glGenVertexArrays(int[] p0) { throw VkGL.unsupported("glGenVertexArrays"); }
     public static void glGenerateTextureMipmap(int p0) { throw VkGL.unsupported("glGenerateTextureMipmap"); }
+    public static void glGetBooleanv(int p0, java.nio.ByteBuffer p1) { throw VkGL.unsupported("glGetBooleanv"); }
     public static int glGetError() { throw VkGL.unsupported("glGetError"); }
     public static int glGetInteger(int p0) { throw VkGL.unsupported("glGetInteger"); }
     public static long glGetInteger64(int p0) { throw VkGL.unsupported("glGetInteger64"); }
@@ -181,6 +184,9 @@ class VkGLStubs {
     public static void glGetTextureImage(int p0, int p1, int p2, int p3, float[] p4) { throw VkGL.unsupported("glGetTextureImage"); }
     public static void glGetTextureImage(int p0, int p1, int p2, int p3, double[] p4) { throw VkGL.unsupported("glGetTextureImage"); }
     public static int glGetTextureLevelParameteri(int p0, int p1, int p2) { throw VkGL.unsupported("glGetTextureLevelParameteri"); }
+    public static int glGetUniformLocation(int p0, java.nio.ByteBuffer p1) { throw VkGL.unsupported("glGetUniformLocation"); }
+    public static int glGetUniformLocation(int p0, java.lang.CharSequence p1) { throw VkGL.unsupported("glGetUniformLocation"); }
+    public static boolean glIsEnabled(int p0) { throw VkGL.unsupported("glIsEnabled"); }
     public static void glLinkProgram(int p0) { throw VkGL.unsupported("glLinkProgram"); }
     public static void glMemoryBarrier(int p0) { throw VkGL.unsupported("glMemoryBarrier"); }
     public static void glMultiDrawElementsIndirectCountARB(int p0, int p1, java.nio.ByteBuffer p2, long p3, int p4, int p5) { throw VkGL.unsupported("glMultiDrawElementsIndirectCountARB"); }
@@ -208,6 +214,10 @@ class VkGLStubs {
     public static void glObjectLabel(int p0, int p1, java.lang.CharSequence p2) { throw VkGL.unsupported("glObjectLabel"); }
     public static void glPixelStorei(int p0, int p1) { throw VkGL.unsupported("glPixelStorei"); }
     public static void glPolygonMode(int p0, int p1) { throw VkGL.unsupported("glPolygonMode"); }
+    public static void glProgramUniform1f(int p0, int p1, float p2) { throw VkGL.unsupported("glProgramUniform1f"); }
+    public static void glProgramUniform1i(int p0, int p1, int p2) { throw VkGL.unsupported("glProgramUniform1i"); }
+    public static void glProgramUniform2f(int p0, int p1, float p2, float p3) { throw VkGL.unsupported("glProgramUniform2f"); }
+    public static void glProgramUniform3f(int p0, int p1, float p2, float p3, float p4) { throw VkGL.unsupported("glProgramUniform3f"); }
     public static void glProvokingVertex(int p0) { throw VkGL.unsupported("glProvokingVertex"); }
     public static void glPushDebugGroup(int p0, int p1, java.nio.ByteBuffer p2) { throw VkGL.unsupported("glPushDebugGroup"); }
     public static void glPushDebugGroup(int p0, int p1, java.lang.CharSequence p2) { throw VkGL.unsupported("glPushDebugGroup"); }
@@ -229,6 +239,7 @@ class VkGLStubs {
     public static void glUniform1i(int p0, int p1) { throw VkGL.unsupported("glUniform1i"); }
     public static void glUniform1ui(int p0, int p1) { throw VkGL.unsupported("glUniform1ui"); }
     public static void glUniform2f(int p0, float p1, float p2) { throw VkGL.unsupported("glUniform2f"); }
+    public static void glUniform3f(int p0, float p1, float p2, float p3) { throw VkGL.unsupported("glUniform3f"); }
     public static void glUniform4f(int p0, float p1, float p2, float p3, float p4) { throw VkGL.unsupported("glUniform4f"); }
     public static boolean glUnmapNamedBuffer(int p0) { throw VkGL.unsupported("glUnmapNamedBuffer"); }
     public static void glUseProgram(int p0) { throw VkGL.unsupported("glUseProgram"); }

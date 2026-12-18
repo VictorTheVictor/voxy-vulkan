@@ -412,6 +412,7 @@ final class VkObjects {
         long pipelineLayout;
         int pushSize;
         VkShaders.PushLayout pushLayout;
+        final Map<String, Integer> uniformLocations = new HashMap<>();//Loose uniform name -> GL location
         final ByteBuffer pushData = org.lwjgl.system.MemoryUtil.memCalloc(256);
         long computePipeline;
         final Map<VkState.PipelineKey, Long> graphicsPipelines = new HashMap<>();

@@ -862,6 +862,8 @@ public final class VkGL extends VkGLStubs {
             }
             VkState.limits();
             var pushLayout = VkShaders.pushLayout(stages, VkState.maxPushConstants);
+            program.uniformLocations.clear();
+            for (var st : stages) for (var u : st.pushUniforms) program.uniformLocations.put(u.name(), u.location());
             for (var stage : stages) {
                 stage.source = stage.source.replace(VkShaders.PUSH_PLACEHOLDER, pushLayout.block());
             }
@@ -1287,6 +1289,136 @@ public final class VkGL extends VkGLStubs {
         return 0;
     }
 
+    //==================== Uniforms by program (direct state access) and lookups
+    private static int programOffset(Program p, int location) {
+        if (p == null || location < 0 || p.pushLayout == null) return -1;
+        return p.pushLayout.offset(location);
+    }
+
+    public static int glGetUniformLocation(int program, CharSequence name) {
+        var p = PROGRAMS.get(program);
+        if (p == null) return -1;
+        Integer loc = p.uniformLocations.get(name.toString());
+        return loc == null ? -1 : loc;
+    }
+
+    public static void glProgramUniform1i(int program, int location, int v) {
+        var p = PROGRAMS.get(program);
+        int o = programOffset(p, location);
+        if (o >= 0) p.pushData.putInt(o, v);
+    }
+
+    public static void glProgramUniform1f(int program, int location, float v) {
+        var p = PROGRAMS.get(program);
+        int o = programOffset(p, location);
+        if (o >= 0) p.pushData.putFloat(o, v);
+    }
+
+    public static void glProgramUniform2f(int program, int location, float a, float b) {
+        var p = PROGRAMS.get(program);
+        int o = programOffset(p, location);
+        if (o >= 0) p.pushData.putFloat(o, a).putFloat(o + 4, b);
+    }
+
+    public static void glProgramUniform3f(int program, int location, float a, float b, float c) {
+        var p = PROGRAMS.get(program);
+        int o = programOffset(p, location);
+        if (o >= 0) p.pushData.putFloat(o, a).putFloat(o + 4, b).putFloat(o + 8, c);
+    }
+
+    public static void glUniform3f(int location, float a, float b, float c) {
+        glProgramUniform3f(VkState.program, location, a, b, c);
+    }
+
+    //==================== Bind-to-edit textures (only GL_TEXTURE_2D)
+    private static int activeTextureUnit;
+
+    public static void glActiveTexture(int texture) {
+        activeTextureUnit = texture - GL_TEXTURE0;
+    }
+
+    public static void glBindTexture(int target, int name) {
+        if (target != GL_TEXTURE_2D) throw unsupported("texture target 0x" + Integer.toHexString(target));
+        texUnit[activeTextureUnit] = name;
+    }
+
+    public static boolean glIsEnabled(int cap) {
+        return switch (cap) {
+            case GL_DEPTH_TEST -> depthTest;
+            case GL_STENCIL_TEST -> stencilTest;
+            case GL_BLEND -> blend;
+            case GL_CULL_FACE -> cullFace;
+            default -> false;
+        };
+    }
+
+    public static void glGetBooleanv(int pname, ByteBuffer data) {
+        if (pname != GL_COLOR_WRITEMASK) throw unsupported("glGetBooleanv 0x" + Integer.toHexString(pname));
+        for (int i = 0; i < 4; i++) data.put(data.position() + i, (byte) ((colorMask >> i) & 1));
+    }
+
+    //==================== Mipmap generation and framebuffer blits
+    public static void glGenerateTextureMipmap(int name) {
+        var t = tex(name);
+        if (t.levels <= 1) return;
+        var cb = VkCtx.outsideRendering();
+        try (var stack = MemoryStack.stackPush()) {
+            var blit = VkImageBlit.calloc(1, stack);
+            for (int level = 1; level < t.levels; level++) {
+                var b = blit.get(0);
+                b.srcSubresource().aspectMask(VK_IMAGE_ASPECT_COLOR_BIT).mipLevel(t.baseLevelOffset + level - 1).baseArrayLayer(0).layerCount(1);
+                b.srcOffsets(0).set(0, 0, 0);
+                b.srcOffsets(1).set(t.levelWidth(level - 1), t.levelHeight(level - 1), 1);
+                b.dstSubresource().aspectMask(VK_IMAGE_ASPECT_COLOR_BIT).mipLevel(t.baseLevelOffset + level).baseArrayLayer(0).layerCount(1);
+                b.dstOffsets(0).set(0, 0, 0);
+                b.dstOffsets(1).set(t.levelWidth(level), t.levelHeight(level), 1);
+                vkCmdBlitImage(cb, t.image, VK_IMAGE_LAYOUT_GENERAL, t.image, VK_IMAGE_LAYOUT_GENERAL, blit, VK_FILTER_LINEAR);
+                VkCtx.barrier(cb);
+            }
+        }
+        VkCtx.dirty = true;
+    }
+
+    /**
+     * Only same sized, same format copies are supported (no scaling or format conversion), which covers copying
+     * depth/stencil between framebuffers of matching size
+     */
+    public static void glBlitNamedFramebuffer(int read, int draw, int sx0, int sy0, int sx1, int sy1, int dx0, int dy0, int dx1, int dy1, int mask, int filter) {
+        var src = FRAMEBUFFERS.get(read);
+        var dst = FRAMEBUFFERS.get(draw);
+        if (src == null || dst == null) throw unsupported("blits from or to the default framebuffer");
+        if (sx1 - sx0 != dx1 - dx0 || sy1 - sy0 != dy1 - dy0) throw unsupported("scaled framebuffer blits");
+        var cb = VkCtx.outsideRendering();
+        try (var stack = MemoryStack.stackPush()) {
+            var region = VkImageCopy.calloc(1, stack);
+            if ((mask & GL_COLOR_BUFFER_BIT) != 0) {
+                copyAttachment(cb, region, tex(src.colorTex[0]), src.colorLevel[0], tex(dst.colorTex[dst.drawBuffers[0] - GL_COLOR_ATTACHMENT0]), dst.colorLevel[dst.drawBuffers[0] - GL_COLOR_ATTACHMENT0], VK_IMAGE_ASPECT_COLOR_BIT, sx0, sy0, dx0, dy0, sx1 - sx0, sy1 - sy0);
+            }
+            int ds = ((mask & GL_DEPTH_BUFFER_BIT) != 0 ? VK_IMAGE_ASPECT_DEPTH_BIT : 0) | ((mask & GL_STENCIL_BUFFER_BIT) != 0 ? VK_IMAGE_ASPECT_STENCIL_BIT : 0);
+            if (ds != 0) {
+                int srcName = (ds & VK_IMAGE_ASPECT_DEPTH_BIT) != 0 ? src.depthTex : src.stencilTex;
+                int dstName = (ds & VK_IMAGE_ASPECT_DEPTH_BIT) != 0 ? dst.depthTex : dst.stencilTex;
+                if (srcName != 0 && dstName != 0) {
+                    copyAttachment(cb, region, tex(srcName), src.depthLevel, tex(dstName), dst.depthLevel, ds, sx0, sy0, dx0, dy0, sx1 - sx0, sy1 - sy0);
+                }
+            }
+        }
+        VkCtx.dirty = true;
+    }
+
+    private static void copyAttachment(VkCommandBuffer cb, VkImageCopy.Buffer region, Tex s, int sLevel, Tex d, int dLevel, int aspect, int sx, int sy, int dx, int dy, int w, int h) {
+        if (s.vkFormat != d.vkFormat) throw unsupported("framebuffer blits between different formats");
+        aspect &= s.aspect & d.aspect;
+        if (aspect == 0) return;
+        var r = region.get(0);
+        r.srcSubresource().aspectMask(aspect).mipLevel(s.baseLevelOffset + sLevel).baseArrayLayer(0).layerCount(1);
+        r.srcOffset().set(sx, sy, 0);
+        r.dstSubresource().aspectMask(aspect).mipLevel(d.baseLevelOffset + dLevel).baseArrayLayer(0).layerCount(1);
+        r.dstOffset().set(dx, dy, 0);
+        r.extent().set(w, h, 1);
+        vkCmdCopyImage(cb, s.image, VK_IMAGE_LAYOUT_GENERAL, d.image, VK_IMAGE_LAYOUT_GENERAL, region);
+    }
+
     //==================== Queries of state
     public static int glGetError() {
         return GL_NO_ERROR;
@@ -1310,6 +1442,14 @@ public final class VkGL extends VkGLStubs {
             case GL_READ_FRAMEBUFFER_BINDING -> readFramebuffer;
             case GL_CURRENT_PROGRAM -> VkState.program;
             case GL_VERTEX_ARRAY_BINDING -> VkState.vao;
+            case GL_ACTIVE_TEXTURE -> GL_TEXTURE0 + activeTextureUnit;
+            case GL_TEXTURE_BINDING_2D -> texUnit[activeTextureUnit];
+            case GL_SAMPLER_BINDING -> samplerUnit[activeTextureUnit];
+            case GL_PIXEL_UNPACK_BUFFER_BINDING -> pixelUnpackBuffer;
+            case GL_UNPACK_ROW_LENGTH -> unpackRowLength;
+            case GL_UNPACK_SKIP_ROWS -> unpackSkipRows;
+            case GL_UNPACK_SKIP_PIXELS -> unpackSkipPixels;
+            case GL_UNPACK_ALIGNMENT -> unpackAlignment;
             case GL_SHADER_STORAGE_BUFFER_OFFSET_ALIGNMENT -> (int) limits().minStorageBufferOffsetAlignment();
             case GL_UNIFORM_BUFFER_OFFSET_ALIGNMENT -> (int) limits().minUniformBufferOffsetAlignment();
             case GL_MAX_SHADER_STORAGE_BLOCK_SIZE -> (int) Math.min(Integer.MAX_VALUE, Integer.toUnsignedLong(limits().maxStorageBufferRange()));

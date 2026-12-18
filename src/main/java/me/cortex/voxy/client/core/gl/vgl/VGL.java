@@ -178,6 +178,10 @@ public final class VGL {
     public static final int GL_WRITE_ONLY = 35001;
     public static final int GL_ZERO = 0;
 
+    public static void glActiveTexture(int p0) {
+        if (VK) { VkGL.glActiveTexture(p0); return; }
+        org.lwjgl.opengl.GL13C.glActiveTexture(p0);
+    }
     public static void glAttachShader(int p0, int p1) {
         if (VK) { VkGL.glAttachShader(p0, p1); return; }
         org.lwjgl.opengl.GL20C.glAttachShader(p0, p1);
@@ -229,6 +233,10 @@ public final class VGL {
     public static void glBindSamplers(int p0, int[] p1) {
         if (VK) { VkGL.glBindSamplers(p0, p1); return; }
         org.lwjgl.opengl.GL44C.glBindSamplers(p0, p1);
+    }
+    public static void glBindTexture(int p0, int p1) {
+        if (VK) { VkGL.glBindTexture(p0, p1); return; }
+        org.lwjgl.opengl.GL11C.glBindTexture(p0, p1);
     }
     public static void glBindTextureUnit(int p0, int p1) {
         if (VK) { VkGL.glBindTextureUnit(p0, p1); return; }
@@ -726,6 +734,10 @@ public final class VGL {
         if (VK) { VkGL.glGenerateTextureMipmap(p0); return; }
         org.lwjgl.opengl.GL45C.glGenerateTextureMipmap(p0);
     }
+    public static void glGetBooleanv(int p0, java.nio.ByteBuffer p1) {
+        if (VK) { VkGL.glGetBooleanv(p0, p1); return; }
+        org.lwjgl.opengl.GL11C.glGetBooleanv(p0, p1);
+    }
     public static int glGetError() {
         if (VK) { return VkGL.glGetError();  }
         return org.lwjgl.opengl.GL11C.glGetError();
@@ -894,6 +906,18 @@ public final class VGL {
         if (VK) { return VkGL.glGetTextureLevelParameteri(p0, p1, p2);  }
         return org.lwjgl.opengl.GL45C.glGetTextureLevelParameteri(p0, p1, p2);
     }
+    public static int glGetUniformLocation(int p0, java.nio.ByteBuffer p1) {
+        if (VK) { return VkGL.glGetUniformLocation(p0, p1);  }
+        return org.lwjgl.opengl.GL20C.glGetUniformLocation(p0, p1);
+    }
+    public static int glGetUniformLocation(int p0, java.lang.CharSequence p1) {
+        if (VK) { return VkGL.glGetUniformLocation(p0, p1);  }
+        return org.lwjgl.opengl.GL20C.glGetUniformLocation(p0, p1);
+    }
+    public static boolean glIsEnabled(int p0) {
+        if (VK) { return VkGL.glIsEnabled(p0);  }
+        return org.lwjgl.opengl.GL11C.glIsEnabled(p0);
+    }
     public static void glLinkProgram(int p0) {
         if (VK) { VkGL.glLinkProgram(p0); return; }
         org.lwjgl.opengl.GL20C.glLinkProgram(p0);
@@ -1002,6 +1026,22 @@ public final class VGL {
         if (VK) { VkGL.glPolygonMode(p0, p1); return; }
         org.lwjgl.opengl.GL11C.glPolygonMode(p0, p1);
     }
+    public static void glProgramUniform1f(int p0, int p1, float p2) {
+        if (VK) { VkGL.glProgramUniform1f(p0, p1, p2); return; }
+        org.lwjgl.opengl.GL41C.glProgramUniform1f(p0, p1, p2);
+    }
+    public static void glProgramUniform1i(int p0, int p1, int p2) {
+        if (VK) { VkGL.glProgramUniform1i(p0, p1, p2); return; }
+        org.lwjgl.opengl.GL41C.glProgramUniform1i(p0, p1, p2);
+    }
+    public static void glProgramUniform2f(int p0, int p1, float p2, float p3) {
+        if (VK) { VkGL.glProgramUniform2f(p0, p1, p2, p3); return; }
+        org.lwjgl.opengl.GL41C.glProgramUniform2f(p0, p1, p2, p3);
+    }
+    public static void glProgramUniform3f(int p0, int p1, float p2, float p3, float p4) {
+        if (VK) { VkGL.glProgramUniform3f(p0, p1, p2, p3, p4); return; }
+        org.lwjgl.opengl.GL41C.glProgramUniform3f(p0, p1, p2, p3, p4);
+    }
     public static void glProvokingVertex(int p0) {
         if (VK) { VkGL.glProvokingVertex(p0); return; }
         org.lwjgl.opengl.GL32C.glProvokingVertex(p0);
@@ -1085,6 +1125,10 @@ public final class VGL {
     public static void glUniform2f(int p0, float p1, float p2) {
         if (VK) { VkGL.glUniform2f(p0, p1, p2); return; }
         org.lwjgl.opengl.GL20C.glUniform2f(p0, p1, p2);
+    }
+    public static void glUniform3f(int p0, float p1, float p2, float p3) {
+        if (VK) { VkGL.glUniform3f(p0, p1, p2, p3); return; }
+        org.lwjgl.opengl.GL20C.glUniform3f(p0, p1, p2, p3);
     }
     public static void glUniform4f(int p0, float p1, float p2, float p3, float p4) {
         if (VK) { VkGL.glUniform4f(p0, p1, p2, p3, p4); return; }
