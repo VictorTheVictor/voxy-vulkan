@@ -15,7 +15,6 @@ import me.cortex.voxy.commonImpl.importers.WorldImporter;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.client.Minecraft;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.storage.LevelResource;
@@ -210,7 +209,7 @@ public class VoxyCommands {
                 if (wn.equals(remaining)) {
                     continue;
                 }
-                if (SharedSuggestionProvider.matchesSubStr(remaining, wn) || SharedSuggestionProvider.matchesSubStr(remaining, '"'+wn)) {
+                if (matchesSubStr(remaining, wn) || matchesSubStr(remaining, '"'+wn)) {
                     wn = str+wn + "/";
                     sb.suggest(StringArgumentType.escapeIfRequired(wn));
                 }
@@ -315,5 +314,25 @@ public class VoxyCommands {
             return instance.getImportManager().cancelImport(world)?0:1;
         }
         return 1;
+    }
+
+    //Copy of the (now package private) vanilla SuggestionContext.matchesSubStr
+    private static boolean matchesSubStr(String pattern, String input) {
+        int index = 0;
+        while (!input.startsWith(pattern, index)) {
+            int indexOfSplitter = -1;
+            for (int j = index; j < input.length(); j++) {
+                char c = input.charAt(j);
+                if (c == '_' || c == '.' || c == '/') {
+                    indexOfSplitter = j;
+                    break;
+                }
+            }
+            if (indexOfSplitter < 0) {
+                return false;
+            }
+            index = indexOfSplitter + 1;
+        }
+        return true;
     }
 }

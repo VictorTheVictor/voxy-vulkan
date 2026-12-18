@@ -2,6 +2,7 @@ package me.cortex.voxy.commonImpl.mixin.minecraft;
 
 import me.cortex.voxy.commonImpl.IWorldGetIdentifier;
 import me.cortex.voxy.commonImpl.WorldIdentifier;
+import me.cortex.voxy.commonImpl.WorldSeedHelper;
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceKey;
@@ -18,6 +19,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class MixinWorld implements IWorldGetIdentifier {
     @Unique
     private WorldIdentifier identifier;
+    @Unique
+    private ResourceKey<Level> voxy$key;
+    @Unique
+    private Holder<DimensionType> voxy$dimension;
+    @Unique
+    private boolean voxy$identifierComputed;
 
     @Inject(method = "<init>", at = @At("RETURN"))
     private void voxy$injectIdentifier(WritableLevelData properties,
@@ -25,19 +32,23 @@ public class MixinWorld implements IWorldGetIdentifier {
                                        RegistryAccess registryManager,
                                        Holder<DimensionType> dimensionEntry,
                                        boolean isClient,
-                                       boolean debugWorld,
-                                       long seed,
                                        int maxChainedNeighborUpdates,
                                        CallbackInfo ci) {
-        if (key != null) {
-            this.identifier = new WorldIdentifier(key, seed, dimensionEntry == null?null:dimensionEntry.unwrapKey().orElse(null));
-        } else {
-            this.identifier = null;
-        }
+        //Since 26.4 the biome seed is no longer passed to the level, so the identifier is computed lazily
+        // (the server level is not fully constructed at this point)
+        this.voxy$key = key;
+        this.voxy$dimension = dimensionEntry;
     }
 
     @Override
     public WorldIdentifier voxy$getIdentifier() {
+        if (!this.voxy$identifierComputed) {
+            this.voxy$identifierComputed = true;
+            if (this.voxy$key != null) {
+                long seed = WorldSeedHelper.getBiomeSeed((Level)(Object)this, this.voxy$key);
+                this.identifier = new WorldIdentifier(this.voxy$key, seed, this.voxy$dimension == null?null:this.voxy$dimension.unwrapKey().orElse(null));
+            }
+        }
         return this.identifier;
     }
 }

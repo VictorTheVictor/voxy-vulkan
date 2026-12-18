@@ -123,6 +123,17 @@ public final class ReuseVertexConsumer implements VertexConsumer {
         return this;
     }
 
+    //Used for fluid quads, which have no material info and are emitted with an offset
+    public ReuseVertexConsumer quadOffset(float ox, float oy, float oz, BakedQuad quad) {
+        for (int i = 0; i < 4; i++) {
+            var pos = quad.position(i);
+            this.addVertex(ox + pos.x(), oy + pos.y(), oz + pos.z());
+            long puv = quad.packedUV(i);
+            this.setUv(UVPair.unpackU(puv),UVPair.unpackV(puv));
+        }
+        return this;
+    }
+
     private void ensureCanPut() {
         if ((long) (this.count + 5) * VERTEX_FORMAT_SIZE < this.buffer.size) {
             return;
