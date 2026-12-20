@@ -42,6 +42,9 @@ bool checkPointInView(vec4 point) {
 vec3 _minBB = vec3(0.0f);
 vec3 _maxBB = vec3(0.0f);
 bool _frustumCulled = false;
+//The node's box reaches to or behind the camera plane: the projected corners are meaningless (the divide by w
+// flips them), so it can be neither sized nor occlusion tested. Such a node holds the camera or sits right at it.
+bool _nearCamera = false;
 
 float _screenSize = 0.0f;
 
@@ -95,6 +98,16 @@ void setupScreenspace(in UnpackedNode node) {
 
 
     //Perspective divide + convert to screenspace (i.e. range 0->1 if within viewport)
+    float minW = min(min(min(P000.w, P100.w), min(P001.w, P101.w)), min(min(P010.w, P110.w), min(P011.w, P111.w)));
+    _nearCamera = minW <= 0.5f;
+    if (_nearCamera) {
+        //Always visible and always refined: it covers the screen
+        _screenSize = 1.0e9f;
+        _minBB = vec3(0.0f);
+        _maxBB = vec3(1.0f);
+        return;
+    }
+
     vec3 p000 = NDC2SCREEN(P000.xyz/P000.w);
     vec3 p100 = NDC2SCREEN(P100.xyz/P100.w);
     vec3 p001 = NDC2SCREEN(P001.xyz/P001.w);
@@ -150,6 +163,7 @@ bool outsideFrustum() {
 }
 
 bool isCulledByHiz() {
+    if (_nearCamera) return false;
     //if (node22.lodLevel!=0) return false;
 
     //Things start breaking down if the area is the entire scree, no idea why, just abort if we hit this case

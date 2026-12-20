@@ -43,6 +43,22 @@ void main() {
     //Bring closer to camera
     gl_Position.z += (CLOSER_SIGN*0.000001f) * gl_Position.w;
 
+    //The camera is in (or within the near plane of) this box: its faces are behind the camera, clipped by the near
+    // plane, or seen from inside and back-face culled, so the box drew nothing and the section counted as hidden; up
+    // close the terrain around the camera vanished. Such a box is always visible: draw it as a screen-wide quad at
+    // the near end of the depth range instead.
+    {
+        const float CAMERA_MARGIN = 4.0f;
+        vec3 boxMin = vec3(pos)+(aabbOffset-EXPANSION)*(1<<detail);
+        vec3 boxMax = boxMin+(size+2*EXPANSION)*(1<<detail);
+        if (all(greaterThan(cameraSubPos, boxMin-CAMERA_MARGIN)) && all(lessThan(cameraSubPos, boxMax+CAMERA_MARGIN))) {
+            //Corners fold onto a screen square: the top and bottom faces cover it with opposite windings, so one of
+            // them survives back-face culling
+            vec2 corner = vec2(gl_VertexID&1, (gl_VertexID>>1)&1)*2.0f-1.0f;
+            gl_Position = vec4(corner, SCREEN2NDC_DEPTH(mix(NEAR, FAR, 0.0001f)), 1.0f);
+        }
+    }
+
     #ifdef TAA
     gl_Position.xy += getTAA()*gl_Position.w;//Apply TAA if we have it
     #endif
