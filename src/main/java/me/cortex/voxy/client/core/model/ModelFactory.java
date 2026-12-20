@@ -394,6 +394,39 @@ public class ModelFactory {
         }
     }
 
+    /**
+     * Whether the block's model is only vertical planes running corner to corner (the vanilla cross / tinted_cross
+     * models: grass, ferns, flowers, saplings, dead bushes, mushrooms, sugar cane...).
+     */
+    private static boolean isCrossModel(BlockState state) {
+        try {
+            var model = net.minecraft.client.Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(state);
+            java.util.List<net.minecraft.client.renderer.block.dispatch.BlockStateModelPart> parts = new java.util.ArrayList<>();
+            model.collectParts(new net.minecraft.world.level.levelgen.SingleThreadedRandomSource(42L), parts);
+            int planes = 0;
+            for (var part : parts) {
+                for (Direction direction : new Direction[]{Direction.DOWN, Direction.UP, Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST, null}) {
+                    for (var quad : part.getQuads(direction)) {
+                        boolean a = true;//x == z
+                        boolean b = true;//x == 1 - z
+                        for (int i = 0; i < 4; i++) {
+                            var p = quad.position(i);
+                            a &= Math.abs(p.x() - p.z()) < 0.15f;
+                            b &= Math.abs(p.x() + p.z() - 1.0f) < 0.15f;
+                        }
+                        if (!a && !b) {
+                            return false;
+                        }
+                        planes++;
+                    }
+                }
+            }
+            return planes >= 2;
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
     private ModelBakeResultUpload processTextureBakeResult(int blockId, BlockState blockState, ColourDepthTextureData[] textureData, boolean isShaded, boolean darkenedTinting, ChunkSectionLayer layer) {
         if (this.idMappings[blockId] != -1) {
             //This should be impossible to reach as it means that multiple bakes for the same blockId happened and where inflight at the same time!
@@ -495,6 +528,10 @@ public class ModelFactory {
         // another way to test it is if e.g. up and down havent got anything rendered but the sides do (e.g. all plants etc)
         boolean needsDoubleSidedQuads = (depths[0] < -0.1 && depths[1] < -0.1) || (depths[2] < -0.1 && depths[3] < -0.1) || (depths[4] < -0.1 && depths[5] < -0.1);
 
+        //Two crossed diagonal planes: drawn as such (from the north and east views) instead of as a box of its six views
+        boolean cross = !isFluid && depths[2] >= -0.1 && depths[5] >= -0.1 && isCrossModel(blockState);
+        needsDoubleSidedQuads |= cross;
+
 
         boolean cullsSame = false;
 
@@ -543,6 +580,9 @@ public class ModelFactory {
             long faceUploadPtr = uploadPtr + 4L * face;//Each face gets 4 bytes worth of data
             metadata <<= 8;
             float offset = depths[face];
+            if (cross && face != 2 && face != 5) {
+                offset = -1;//A cross keeps only its north (one plane) and east (the other plane) views
+            }
             if (offset < -0.1) {//Face is empty, so ignore
                 metadata |= 0xFF;//Mark the face as non-existent
                 //Set to -1 as safepoint
@@ -567,6 +607,7 @@ public class ModelFactory {
 
             //TODO: make this an option, basicly if the face is really close, it occludes otherwise it doesnt
             occludesFace &= offset < 0.1;//If the face is rendered far away from the other face, then it doesnt occlude
+            occludesFace &= !cross;
 
             if (occludesFace) {
                 occludesFace &= ((float)writeCount)/(MODEL_TEXTURE_SIZE * MODEL_TEXTURE_SIZE) > 0.9;// only occlude if the face covers more than 90% of the face
@@ -579,11 +620,12 @@ public class ModelFactory {
             boolean canBeOccluded = true;
             //TODO: make this an option on how far/close
             canBeOccluded &= offset < 0.3;//If the face is rendered far away from the other face, then it cant be occluded
+            canBeOccluded &= !cross;//its planes run through the middle of the block, a neighbour never hides them
 
             metadata |= canBeOccluded?4:0;
 
             //Face uses its own lighting if its not flat against the adjacent block & isnt traslucent
-            metadata |= (offset > 0.01 || layer == ChunkSectionLayer.TRANSLUCENT)?0b1000:0;
+            metadata |= (offset > 0.01 || cross || layer == ChunkSectionLayer.TRANSLUCENT)?0b1000:0;
 
 
 
@@ -633,6 +675,9 @@ public class ModelFactory {
 
         //block emission
         metadata |= ((long)getBlockLightEmission(blockState))<<(48+7);
+        metadata |= cross?(1L<<(48+11)):0;
+        //Dirt path, farmland: under a solid block their sides are drawn up to the full height (no sliver of air)
+        metadata |= (!cross && depths[1] > 0.01 && depths[1] <= 0.13 && depths[2] >= -0.1)?(1L<<(48+12)):0;
 
         this.metadataCache[modelId] = metadata;
 
@@ -647,6 +692,7 @@ public class ModelFactory {
 
         //TODO: THIS
         modelFlags |= isShaded?8:0;//model has AO and shade
+        modelFlags |= cross?16:0;//drawn as two crossed diagonal planes
 
         //modelFlags |= blockRenderLayer == RenderLayer.getSolid()?0:1;// should discard alpha
         MemoryUtil.memPutInt(uploadPtr, modelFlags); uploadPtr += 4;

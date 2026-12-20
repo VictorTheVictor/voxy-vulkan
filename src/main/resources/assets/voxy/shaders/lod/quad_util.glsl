@@ -31,7 +31,12 @@ struct QuadData {
     //Used for computing the 4 corners of the quad
     vec3 basePoint;
     vec2 quadSizeAddin;
+    //Added to quadSizeAddin for the corner positions only (the texture is stretched over it)
+    vec2 positionAddin;
     vec2 uvCorner;
+    //Cross models: the block's corner (basePoint is not used then), and which plane, 0 - not a cross
+    uint cross;
+    vec3 crossOrigin;
 };
 
 uint makeQuadFlags(uint faceData, uint modelId, ivec2 quadSize, const in BlockModel model, uint face) {
@@ -85,7 +90,7 @@ uvec3 makeRemainingAttributes(const in BlockModel model, const in Quad quad, uin
 
     //afak, these are the same variable in vanilla, (i.e. shaded == ao)
     bool isShaded = modelIsShaded(model);
-    bool hasAO = isShaded;
+    bool hasAO = isShaded && !modelIsCross(model);//screen-space AO reads the face as a box side: no AO on plants
 
     vec4 tinting = getLighting(lighting);
 
@@ -148,11 +153,41 @@ void setupQuad(out QuadData quad, const in Quad rawQuad, uvec2 sPos, bool genera
     quad.quadSizeAddin = faceSize.yw + quadSize - 1;
     #endif
     quad.uvCorner = faceSize.xz;
+
+    quad.positionAddin = vec2(0.0f);
+    #ifdef USE_SINGLE_TRI
+    const float RAISE_FULL = 2.0f;//faceSize was doubled above
+    #else
+    const float RAISE_FULL = 1.0f;
+    #endif
+    if (extractRaiseTop(rawQuad) && (face>>1) != 0u) {
+        //The vertical edge of a Z face is its second axis, of an X face its first
+        if ((face>>1) == 1u) {
+            quad.positionAddin.y = RAISE_FULL-(faceSize.z+faceSize.w);
+        } else {
+            quad.positionAddin.x = RAISE_FULL-(faceSize.x+faceSize.y);
+        }
+    }
+
+    quad.cross = 0u;
+    if (modelIsCross(model)) {
+        //The face's own (u, v) square is laid on a diagonal through the block instead of on the block's side
+        quad.cross = (face>>1)==1u?1u:2u;
+        quad.crossOrigin = (extractPos(rawQuad)*lodScale)+vec3(baseSection<<5);
+    }
 }
 
 vec4 getQuadCornerPos(in QuadData quad, uint cornerId) {
     vec2 cornerMask = vec2((cornerId>>1)&1u, cornerId&1u)*quad.lodScale;
-    vec3 point = quad.basePoint + swizzelDataAxis(quad.axis,vec3(quad.quadSizeAddin*cornerMask,0));
+    vec3 point = quad.basePoint + swizzelDataAxis(quad.axis,vec3((quad.quadSizeAddin+quad.positionAddin)*cornerMask,0));
+    if (quad.cross != 0u) {
+        //Position within the face (0..1 across the block, linear so the single triangle path works too)
+        vec2 p = quad.uvCorner + quad.quadSizeAddin*vec2((cornerId>>1)&1u, cornerId&1u);
+        vec3 local = quad.cross == 1u
+            ? vec3(p.x, p.y, p.x)//north view (x, y): the plane x == z
+            : vec3(1.0f-p.y, p.x, p.y);//east view (y, z): the plane x == 1 - z
+        point = quad.crossOrigin + local*quad.lodScale;
+    }
     vec4 pos = MVP * vec4(point, 1.0f);
     pos.xy += taaOffset*pos.w;
     return pos;

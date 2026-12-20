@@ -76,7 +76,32 @@ public class SoftwareModelTextureBakery {
         this.rasterizer.setSamplerTexture(texture, width, height);
     }
 
+    /**
+     * Wall torches lean out of the wall, and their six projected views turn the slanted stick into a skewed box; the
+     * standing torch of the same kind bakes cleanly, so it is drawn in their place.
+     */
+    private static BlockState standingTorchFor(BlockState state) {
+        try {
+            var block = state.getBlock();
+            if (block.asItem() instanceof net.minecraft.world.item.StandingAndWallBlockItem item
+                    && item.getBlock() != block
+                    && net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(block).getPath().endsWith("wall_torch")) {
+                BlockState standing = item.getBlock().defaultBlockState();
+                if (state.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT)
+                        && standing.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT)) {
+                    standing = standing.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT,
+                            state.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT));
+                }
+                return standing;
+            }
+        } catch (RuntimeException e) {
+            //keep the wall torch
+        }
+        return state;
+    }
+
     private void bakeBlockModel(BlockState state) {
+        state = standingTorchFor(state);
         if (state.getRenderShape() == RenderShape.INVISIBLE) {
             return;//Dont bake if invisible
         }

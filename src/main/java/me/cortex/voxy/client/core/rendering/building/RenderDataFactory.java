@@ -224,6 +224,7 @@ public class RenderDataFactory {
         long partialFluid = 0;
 
         int neighborAcquireMskAndFlags = 0;//-+x, -+z, -+y
+        boolean anyLowTop = false;
         int i = 0;
         for (int q = 0; q < 512; q++) {
             for (int j = 0; j < 64; i++, j++) {
@@ -248,7 +249,11 @@ public class RenderDataFactory {
                         long modelMetadata = this.modelMan.getModelMetadataFromClientId(modelId);
 
                         sectionData[i2] = packPartialQuadData(modelId, block, modelMetadata);
+                        //A cross is drawn per block (its planes run corner to corner), so neighbouring ones must never
+                        // merge into one quad: tag it with its position, in auxiliary bits the quad emit clears
+                        sectionData[i2] |= ModelQueries._isCross(modelMetadata) * ((long)(i&0x7FFF)<<4);
                         sectionData[i2 + 1] = modelMetadata;
+                        anyLowTop |= ModelQueries.isLowTop(modelMetadata);
 
                         notEmpty |= 1L << j;
                         opaque |= ModelQueries._isFullyOpaque(modelMetadata)<<j;
@@ -274,6 +279,19 @@ public class RenderDataFactory {
                 this.fluidMasks[(i >> 5) - 1] = (int) (fluid>>>32);
 
 
+            }
+        }
+        if (anyLowTop) {
+            //A low-topped block (dirt path, farmland) under a solid one: flag it so its sides reach the full height
+            // (quad bit 42, free between the model id and the biome) instead of leaving a sliver of air under the block
+            for (int v = 0; v < 31*32*32; v++) {
+                long meta = sectionData[v*2+1];
+                if (meta != 0 && ModelQueries.isLowTop(meta)) {
+                    long above = sectionData[(v+32*32)*2+1];
+                    if (above != 0 && (ModelQueries.isFullyOpaque(above) || ModelQueries.faceOccludes(above, 0))) {
+                        sectionData[v*2] |= 1L<<42;
+                    }
+                }
             }
         }
         return neighborAcquireMskAndFlags;

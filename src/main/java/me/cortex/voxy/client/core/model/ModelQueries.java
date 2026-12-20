@@ -74,6 +74,20 @@ public abstract class ModelQueries {
         return ((metadata>>(8*6+6))&1L);
     }
 
+    /** The model is two crossed diagonal planes (grass, flowers, saplings, dead bushes...). */
+    public static boolean isCross(long meta) {
+        return ((meta>>>(8*6+11))&1L) != 0;
+    }
+
+    public static long _isCross(long meta) {
+        return (meta>>>(8*6+11))&1L;
+    }
+
+    /** The top sits a pixel or two below the block's top (dirt path, farmland). */
+    public static boolean isLowTop(long meta) {
+        return ((meta>>>(8*6+12))&1L) != 0;
+    }
+
     public static long lightEmission(long meta) {
         return (meta>>(8*6+7))&0xFL;
     }

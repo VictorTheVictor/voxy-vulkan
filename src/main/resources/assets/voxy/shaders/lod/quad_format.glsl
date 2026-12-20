@@ -28,6 +28,11 @@ uint extractLightId(uint64_t quad) {
     return Eu32(quad, 8, 55);
 }
 
+//Side faces of a low-topped block (dirt path, farmland) under a solid block reach up to the full block height
+bool extractRaiseTop(uint64_t quad) {
+    return Eu32(quad, 1, 42) != 0u;
+}
+
 bool isQuadEmpty(uint64_t quad) {
     return quad == uint64_t(0);
 }
@@ -71,6 +76,10 @@ uint extractBiomeId(ivec2 quad) {
 
 uint extractLightId(ivec2 quad) {
     return Eu32v(quad, 8, 55);
+}
+
+bool extractRaiseTop(ivec2 quad) {
+    return Eu32v(quad, 1, 42) != 0u;
 }
 
 bool isQuadEmpty(ivec2 quad) {

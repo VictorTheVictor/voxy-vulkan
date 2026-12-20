@@ -39,6 +39,11 @@ bool modelIsTranslucent(BlockModel model) {
     return ((model.flagsA)&4u) != 0;
 }
 
+//Two crossed diagonal planes (grass, flowers...): the north view is drawn on one, the east view on the other
+bool modelIsCross(BlockModel model) {
+    return ((model.flagsA)&16u) != 0;
+}
+
 bool modelIsShaded(BlockModel model) {
     return ((model.flagsA)&8u) != 0;
 }
