@@ -468,14 +468,16 @@ public class WorldImporter implements IDataImporter {
         }
 
 
-        if (!chunk.contains("Status")) {
+        // 26.4 saves the status as "status"; older saves (and Bobby's cache) as "Status"
+        String statusKey = chunk.contains("status") ? "status" : "Status";
+        if (!chunk.contains(statusKey)) {
             //Its not real so decrement the chunk
             this.totalChunks.decrementAndGet();
             return;
         }
 
         //Dont process non full chunk sections
-        var status = ChunkStatus.byName(chunk.getStringOr("Status", null));
+        var status = ChunkStatus.byName(chunk.getStringOr(statusKey, null));
         if (status != ChunkStatus.FULL && status != ChunkStatus.EMPTY) {//We also import empty since they are from data upgrade
             this.totalChunks.decrementAndGet();
             return;
@@ -542,7 +544,8 @@ public class WorldImporter implements IDataImporter {
                 biomes,
                 (bx, by, bz) -> {
                     int block = 0;
-                    int sky = 0;
+                    // 26.4 saves no light with the chunk: without it, take full daylight rather than darkness
+                    int sky = 15;
                     if (blockLight != null) {
                         block = blockLight.get(bx, by, bz);
                     }
